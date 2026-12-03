@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">TeachHub</title>
+  <rect width="512" height="512" rx="112" fill="#4A6FA5"/>
+  <path d="M256 178c-43-31-91-42-145-36v170c54-6 102 5 145 36 43-31 91-42 145-36V142c-54-6-102 5-145 36Z" fill="#fff" opacity=".98"/>
+  <path d="M256 178v170" fill="none" stroke="#4A6FA5" stroke-width="12" stroke-linecap="round"/>
+  <path d="M142 188c36-1 67 7 91 23M142 228c36-1 67 7 91 23M279 211c24-16 55-24 91-23M279 251c24-16 55-24 91-23" fill="none" stroke="#4A6FA5" stroke-width="10" stroke-linecap="round"/>
+  <path d="M256 111v29m-14-15h28" stroke="#F4D58D" stroke-width="10" stroke-linecap="round"/>
+</svg>

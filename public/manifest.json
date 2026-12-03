@@ -1,35 +1,21 @@
 {
-  "theme_color": "#4A6FA5",
-  "background_color": "#EBF2FA",
-  "display": "standalone",
-  "scope": "/",
-  "start_url": "/",
-  "scope": "/",
-  "id": "https://teachinhub.com/",
+  "id": "/",
   "name": "TeachHub",
   "short_name": "TeachHub",
-  "description": "Streamlining educational management for trainers and administrators.",
+  "description": "A browser-first learning and institutional platform.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#4A6FA5",
+  "background_color": "#EBF2FA",
   "icons": [
     {
-      "src": "/icons/icon-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
+      "src": "/icons/teachhub.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
-    },
-    {
-      "src": "/icons/icon-256x256.png",
-      "sizes": "256x256",
-      "type": "image/png"
-    },
-    {
-      "src": "/icons/icon-384x384.png",
-      "sizes": "384x384",
-      "type": "image/png"
-    },
-    {
-      "src": "/icons/icon-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png"
     }
   ]
 }

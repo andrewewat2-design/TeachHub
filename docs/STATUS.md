@@ -1,0 +1,41 @@
+# Implementation Status
+
+**Last reviewed:** 2026-12-03  
+**Status:** Prototype under engineering remediation
+
+This file replaces the previous improvement summary, which made production-readiness claims that were not supported by the code and test evidence.
+
+## Working foundations
+
+- Next.js App Router application with student, trainer and management route groups.
+- Shared UI component library and basic page layouts.
+- Firebase client integration in selected workflows.
+- Genkit flow definitions for academic assistance, lesson-note generation, timetable analysis and trainer analysis.
+- Initial architecture documents for multi-tenant evolution, personal workspace/integrations, and integrity/provenance.
+- Isolated Python SHA-256 and hash-chain reference implementation with unit tests.
+
+## Demonstration-only or incomplete areas
+
+- Some student dashboard information is hard-coded mock data.
+- Finance operations mutate in-memory arrays; they are not durable accounting records.
+- Student questions and portfolio actions use in-memory/mock stores.
+- Several server actions do not yet enforce trusted identity, tenant context or role-specific permissions.
+- Firebase rules do not provide adequate tenant isolation.
+- The Engineering Design service returns placeholder specifications, images, schedules, simulation results, CAD data and exports.
+- Several management dashboard cards are placeholders.
+- The AI model configuration is retired and its Genkit integration is behind the current release line.
+
+## Not yet verified
+
+- Full production build on a clean environment.
+- Complete test suite and meaningful coverage.
+- Dependency vulnerability status after remediation.
+- Tenant isolation and role authorization.
+- Data migration, backups, restore and audit retention.
+- Accessibility across all routes.
+- PWA offline and update behaviour.
+- Production deployment and operational monitoring.
+
+## Release rule
+
+A visible page, button, AI response or generated file is not evidence that the underlying capability is implemented. A feature may be described as complete only after its real data path, authorization, failure handling, tests and user-visible limitations have been verified.

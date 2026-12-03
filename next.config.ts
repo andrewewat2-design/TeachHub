@@ -5,6 +5,11 @@ const withPWA = withPWAInit({
   dest: "public",
   register: true,
   disable: process.env.NODE_ENV === "development",
+  // Keep installability separate from offline data access. Do not runtime-cache
+  // authenticated pages or API responses until a privacy-safe offline design exists.
+  workboxOptions: {
+    runtimeCaching: [],
+  },
 });
 
 const nextConfig: NextConfig = {
