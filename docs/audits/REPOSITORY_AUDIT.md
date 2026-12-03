@@ -145,3 +145,16 @@ At the time of this preliminary report:
 - Firebase JS SDK release notes: https://firebase.google.com/support/release-notes/js
 - Gemini supported models and shutdown dates: https://firebase.google.com/docs/ai-logic/models
 - Genkit package releases: https://www.npmjs.com/package/genkit
+
+
+## 10. Owner-confirmed deployment and access requirements
+
+The owner confirmed that target institutions have differing infrastructure: some have institutional servers and others do not. Campus Wi-Fi is a common access context in higher institutions, but Wi-Fi must not be treated as evidence that a local server exists. The owner also confirmed that students should access TeachHub from their own phones and other devices through a browser without mandatory application installation.
+
+Architecture consequences:
+- Support hosted, institution-local and, where justified, hybrid deployment profiles from one product and security model.
+- Keep browser-first responsive access as the default; PWA installation is optional.
+- Treat campus Wi-Fi as connectivity, not as hosting.
+- Specify offline behaviour by workflow. Offline learning-resource access and drafts may be prioritised; authoritative academic and financial record writes require explicit conflict resolution, audit and security design.
+- These are requirements, not implemented capabilities. Local deployment, offline synchronisation and device compatibility remain unverified until built and tested.
+
