@@ -96,3 +96,27 @@ This document records confirmed product requirements and proposed design boundar
 ## 8. Architecture decision
 
 Adopt one browser-first TeachHub platform with hosted and institution-local deployment profiles, and permit hybrid deployment where justified. Do not require institutions to own servers. Do not require students to install an application. Treat offline support as a set of explicit, tested workflow capabilities rather than a general marketing claim.
+
+
+## 9. Android installability (PWA)
+
+TeachHub should be installable from its HTTPS website on supported Android browsers, while remaining fully usable as a normal browser site. A native Android application is not required for the initial mobile experience.
+
+The repository has an existing `@ducanh2912/next-pwa` integration. The web manifest and icon assets are part of the installability contract. The service worker is generated during a production build and must not be committed as a generated artifact.
+
+Initial PWA scope:
+- Installable standalone browser experience, with an app name, theme and icon.
+- Responsive browser UI on Android phones and other devices.
+- No mandatory Play Store listing or APK.
+- No runtime caching of authenticated pages or API responses until a separate privacy and offline-data design has been reviewed.
+- Offline learning packs and personal drafts are future workflow-specific capabilities, not implied by app installation.
+
+Acceptance checks before claiming Android installation is verified:
+1. Production build succeeds and emits the service worker and Workbox runtime.
+2. Manifest is served with valid JSON and all referenced icons return successfully.
+3. Site is served over HTTPS with service worker scope covering the application.
+4. Chrome on Android offers installation and launches the standalone experience.
+5. Authentication, logout, account switching and service-worker updates do not expose another user's cached content.
+6. Browser access continues to work when PWA installation is unavailable.
+
+The icon currently added is a provisional platform mark; replace it with an owner-approved brand asset before public launch if desired.
