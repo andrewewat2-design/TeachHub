@@ -22,3 +22,6 @@ Open the `android` directory in Android Studio with JDK 17 and Android SDK 35, o
 
 Package: `com.teachhub.mobile`
 Minimum Android: 6.0 (API 23)
+
+
+Build verification is performed by `.github/workflows/android.yml`; the debug APK is published as a workflow artifact after a successful run.
