@@ -8,7 +8,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import {
-  createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
@@ -46,7 +45,6 @@ export default function TrainerLoginPage() {
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
@@ -60,18 +58,12 @@ export default function TrainerLoginPage() {
   const onSubmit = async (data: LoginFormValues) => {
     setLoading(true);
     try {
-      if (isSignUp) {
-        if(auth) { await createUserWithEmailAndPassword(auth, data.email, data.password); } else { throw new Error("Auth missing"); }
-        toast({ title: "Account Created", description: "You have been successfully registered. Please log in." });
-        setIsSignUp(false);
-        form.reset();
-      } else {
-        if(auth) { await signInWithEmailAndPassword(auth, data.email, data.password); } else { throw new Error("Auth missing"); }
-        toast({ title: "Login Successful", description: "Redirecting to your dashboard..." });
-        router.push('/trainer/dashboard');
-      }
+      if (!auth) throw new Error("Authentication is unavailable.");
+      await signInWithEmailAndPassword(auth, data.email, data.password);
+      toast({ title: "Login Successful", description: "Redirecting to your dashboard..." });
+      router.push('/trainer/dashboard');
     } catch (error: any) {
-      logger.error('Email sign-in failed', error, { email: data.email });
+      logger.error('Email sign-in failed', error);
       toast({ title: "Authentication Failed", description: error.message, variant: "destructive" });
     } finally {
       setLoading(false);
@@ -134,13 +126,10 @@ export default function TrainerLoginPage() {
                 )}/>
                 <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <LogIn className="mr-2 h-4 w-4" />}
-                {isSignUp ? "Create Account" : "Sign In with Email"}
+                Sign In with Email
                 </Button>
                 <p className="text-center text-sm text-muted-foreground">
-                {isSignUp ? "Already have an account?" : "Don't have an account?"}{' '}
-                <button type="button" onClick={() => setIsSignUp(!isSignUp)} className="font-semibold text-primary hover:underline">
-                    {isSignUp ? "Sign In" : "Sign Up"}
-                </button>
+                  Trainer accounts are issued by the institution. Contact your administrator if you need access.
                 </p>
             </form>
             </Form>
