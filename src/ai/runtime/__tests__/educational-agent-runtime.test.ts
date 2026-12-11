@@ -144,4 +144,22 @@ describe('EducationalAgentRuntime', () => {
       .rejects.toThrow('request ID');
     expect(calls).toHaveLength(0);
   });
+
+  it('rejects invalid model limits and cost metadata', () => {
+    expect(() => new ModelRegistry([{ ...approvedModel, maxOutputTokens: 0 }]))
+      .toThrow('Invalid limits or cost metadata');
+    expect(() => new ModelRegistry([{ ...approvedModel, costPer1kInputTokens: -1 }]))
+      .toThrow('Invalid limits or cost metadata');
+  });
+
+  it('returns defensive copies so callers cannot mutate registered policy', () => {
+    const registry = new ModelRegistry([approvedModel]);
+    const listed = registry.list();
+    listed[0].allowedDataClassifications.push('student-sensitive');
+    listed[0].dataPolicy.termsReviewed = false;
+
+    const registered = registry.get(approvedModel.id);
+    expect(registered?.allowedDataClassifications).toEqual(['public', 'course-content']);
+    expect(registered?.dataPolicy.termsReviewed).toBe(true);
+  });
 });
