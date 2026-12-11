@@ -1,6 +1,6 @@
 # TeachHub Educational Agent Runtime
 
-**Status:** Proposed architecture with an initial academic-question minimisation boundary  
+**Status:** Runtime core implemented as a tested, provider-neutral slice; application integration and provider onboarding remain incomplete  
 **Owner:** TeachHub platform architecture
 
 ## 1. Responsibility
@@ -53,6 +53,17 @@ The runtime should be able to switch providers without changing student identity
 
 Do not implement model routing as a browser-side provider key selector. Provider credentials and policy enforcement remain server-side.
 
+### OpenCode design principles adopted
+
+TeachHub borrows the *provider/model separation* pattern, not OpenCode's coding-agent behaviour or its codebase. OpenCode exposes a provider/model catalog, separates provider credentials from model selection, and records model capabilities, limits, costs and provider-specific compatibility. TeachHub applies those ideas to an education-specific runtime with stricter authority and privacy rules.
+
+Genkit already exposes a provider-neutral `generate()` API and accepts a model identifier per request. This makes it a viable initial transport layer while the TeachHub registry and policy layer remain independent of Genkit. A future provider is enabled only after its Genkit plugin/adapter, credentials, capability metadata and privacy terms are reviewed.
+
+References:
+- OpenCode provider and model configuration: https://opencode.ai/docs/providers/ and https://opencode.ai/docs/models/
+- Genkit JavaScript model generation and per-request model selection: https://genkit.dev/docs/js/models/
+- Genkit model-provider integrations: https://genkit.dev/docs/js/integrations/model-providers/
+
 ## 5. Context and evidence model
 
 Keep separate records for:
@@ -103,3 +114,29 @@ A model must not receive general database access. It should request a narrow, au
 - Tool calls enforce server-side permissions and resource limits.
 - Provider failures do not destroy lesson state or student work.
 - Model output is labelled as assistance and can be reviewed or corrected by a teacher.
+
+## 9. Implementation status — 11 December 2026
+
+### Implemented in this branch
+
+The following provider-neutral runtime core is now present:
+
+- `src/ai/runtime/types.ts`: provider, model, privacy-gateway, task and safe-context contracts.
+- `src/ai/runtime/educational-agent-runtime.ts`: policy-aware model registry, capability/data-classification filtering, deterministic cost-based selection, input-size enforcement, provider adapter dispatch and education-specific prompt assembly.
+- `src/ai/runtime/__tests__/educational-agent-runtime.test.ts`: tests for successful dispatch, teacher override context, provider terms gate, task capability, data classification, input limits and request identifiers.
+
+The runtime requires a privacy gateway to prepare the context before model selection. It rejects providers unless the model is enabled and approved, the task and data classification are allowed, provider terms have been reviewed, training use is explicitly marked no-training, and retention is known. A preferred model that fails policy is rejected; the runtime does not silently route around the policy. The runtime does not mutate lesson progress or award mastery.
+
+### Explicitly not implemented yet
+
+- No production provider adapter is registered with this runtime.
+- Existing Genkit flows have **not** been migrated to this runtime; the current academic-question flow remains on its existing Genkit prompt path.
+- The existing Google GenAI plugin is still the only configured Genkit provider.
+- No provider's terms have been independently approved by this code. Runtime model entries must be configured from reviewed terms; do not infer no-training or retention from `store: false`.
+- No persistent lesson-session/event store, trusted identity resolver or tenant authorization is wired into this runtime.
+- No model catalog UI, institution-level model policy UI, multimodal resource adapter or teacher workspace integration exists yet.
+- This slice is an architectural foundation, not proof that students can switch models in the running application.
+
+### Next integration gate
+
+Before routing a real student request through this runtime, implement and test a server-side identity/tenant boundary, a complete provider privacy gateway, at least one reviewed provider adapter, a model registry populated from verified provider terms, and an integration test proving disallowed providers receive zero calls. Then migrate one vertical slice (Engineering Drawing) while preserving the current flow as a controlled rollback path.
