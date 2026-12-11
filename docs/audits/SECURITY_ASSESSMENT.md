@@ -192,3 +192,42 @@ The Firestore rules still grant broad access to authenticated users. Several leg
 - CodeQL: https://github.com/andrewewat2-design/TeachHub/actions/runs/48758416466 — JavaScript/TypeScript and Python jobs completed successfully.
 - Dependency audit summary during npm ci: 111 vulnerabilities (6 low, 60 moderate, 38 high, 7 critical). No dependency upgrade was made in this remediation slice.
 - Dynamic security testing remains unperformed because there is no supplied staging endpoint and no emulator environment was run.
+
+
+## 9. Dependency and AI provider migration
+
+The branch now contains a coordinated dependency migration:
+- Next.js upgraded from 15.3.3 to 15.5.29.
+- Genkit upgraded to 1.45.0 and the deprecated Google AI plugin replaced with @genkit-ai/google-genai 1.45.0.
+- Gemini 2.0 Flash replaced with Gemini 3.8 Flash.
+- Provider-side interaction storage explicitly disabled with store=false.
+- Unused @genkit-ai/next adapter removed after confirming there are no repository imports.
+- Zod upgraded to 4.6.7, React Hook Form resolver upgraded to 7.0.13, and affected forms updated to distinguish input and output types.
+- MathJS, KaTeX and ESLint testing-library dependencies updated; npm's non-breaking audit fixes were applied to the lockfile.
+
+The migration passed TypeScript, all 17 unit tests and the production build in CI run:
+https://github.com/andrewewat2-design/TeachHub/actions/runs/48761758478
+
+### Remaining dependency exposure
+
+The full npm audit artifact for the updated lockfile reports 98 vulnerabilities: 0 critical, 16 high and 82 moderate. The remaining high findings include:
+- Firebase / @grpc/grpc-js: the available fix requires Firebase 13.5.0, a major upgrade not included in this pass.
+- Genkit core and its internal Zod 3 dependency: no safe upstream fix was available in the current compatible package set.
+- PostCSS: npm reports the available fix through a Next.js 16 major upgrade.
+- serialize-javascript: inherited through existing PWA build tooling, with no safe automatic fix reported.
+
+Zod 4 is used by application forms and the custom privacy boundary, but Genkit still brings its own Zod 3 dependency. Do not describe the dependency tree as vulnerability-free.
+
+The dependency-review GitHub Action was tested but could not run because the repository dependency graph is not enabled. It was removed to avoid leaving a permanently failing check. The npm audit workflow remains and now reports full and production-only dependency exposure separately.
+
+## 10. Final verification snapshot
+
+- CI run 48761758478: dependency lockfile refresh, npm ci, TypeScript check, all 17 unit tests and production build passed.
+- CodeQL run 48761758492: JavaScript/TypeScript and Python analysis jobs completed successfully.
+- Dependency audit run 48761758484: generated a full npm audit artifact. The new workflow also produces a production-only report.
+- No Firebase Emulator Suite tests or live/staging penetration tests have been executed.
+- No real student data, production endpoint or institution infrastructure was accessed.
+
+## 11. Release decision
+
+**Not approved for real student or institutional data.** Critical Firestore authorization and server-action authorization findings remain open. The branch is a verified remediation slice and architecture package, not a production security sign-off.
