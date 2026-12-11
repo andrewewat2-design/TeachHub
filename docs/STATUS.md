@@ -71,3 +71,12 @@ The maintenance branch includes removal of the student mock-auth fallback and tr
 The security assessment is at `docs/audits/SECURITY_ASSESSMENT.md`; the final remediation report is at `docs/audits/FINAL_REMEDIATION_REPORT.md`; the privacy baseline is at `docs/security/PRIVACY_AND_DATA_PROTECTION_BASELINE.md`; the controlled test plan is at `docs/security/PENETRATION_TEST_PLAN.md`. The Educational Agent Runtime design and implementation status are at `docs/architecture/EDUCATIONAL_AGENT_RUNTIME.md`.
 
 The dependency migration now uses Next.js 15.5.29, Genkit 1.45.0, the supported Google GenAI plugin, Gemini 3.8 Flash, Zod 4.6.7 and the matching React Hook Form resolver. Provider-side interaction storage is explicitly disabled. This is not a complete provider privacy gateway.
+
+
+## Architecture decision — multidisciplinary learning
+
+Accepted architectural decision: TeachHub is a multidisciplinary learning ecosystem. The shared platform and Educational Agent Runtime must remain discipline-neutral; teaching methods, practical activities, specialist tools and competence assessment must be discipline-aware. Engineering Drawing is the first technical pilot, not the default template. At least one non-engineering pilot is required before claiming the shared architecture is reusable across disciplines.
+
+Decision record: `docs/architecture/ADR-0001-MULTIDISCIPLINARY-LEARNING.md`.
+
+This is an accepted architectural direction, not a claim that the discipline capability layer or non-engineering pilot has already been implemented.
