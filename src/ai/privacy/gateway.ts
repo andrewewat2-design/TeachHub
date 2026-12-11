@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'genkit';
 
 const academicQuestionSchema = z.object({
   question: z.string().trim().min(10).max(4000),
