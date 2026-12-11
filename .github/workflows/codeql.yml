@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   analyze:
-    name: Analyze \${{ matrix.language }}
+    name: Analyze $__{{ matrix.language }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -39,7 +39,7 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
-          languages: \${{ matrix.language }}
-          build-mode: \${{ matrix.build-mode }}
+          languages: $__{{ matrix.language }}
+          build-mode: $__{{ matrix.build-mode }}
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v3
