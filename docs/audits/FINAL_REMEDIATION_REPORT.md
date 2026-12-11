@@ -113,7 +113,7 @@ The result is a tested architectural foundation, not live multi-provider model s
 
 <https://github.com/andrewewat2-design/TeachHub/actions/runs/48765992614>
 
-<badge>Success</badge>
+**Result: PASSED**
 
 The run checked out the maintenance branch at the verified report commit and completed:
 
@@ -137,7 +137,7 @@ This verifies the tested code paths and build at that commit. It does not test d
 
 <https://github.com/andrewewat2-design/TeachHub/actions/runs/48765897204>
 
-<badge>Success</badge>
+**Result: PASSED**
 
 JavaScript/TypeScript and Python analysis jobs completed successfully. A successful CodeQL workflow run is not a statement that there are zero alerts; findings must still be reviewed in the repository's security/code-scanning interface.
 
@@ -145,7 +145,7 @@ JavaScript/TypeScript and Python analysis jobs completed successfully. A success
 
 <https://github.com/andrewewat2-design/TeachHub/actions/runs/48765992664>
 
-<badge color="warning">High findings remain</badge>
+**Result: HIGH-SEVERITY FINDINGS REMAIN**
 
 | Dependency scope | Critical | High | Moderate | Low |
 |---|---:|---:|---:|---:|
