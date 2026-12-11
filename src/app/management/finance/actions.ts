@@ -51,14 +51,14 @@ export async function recordPayment(input: RecordPaymentInput): Promise<{ succes
   }
 
   const newPayment: PaymentRecord = {
-    id: \`pay\${Date.now()}\`,
+    id: 'pay' + Date.now(),
     studentId: input.studentId,
     invoiceId: input.applyToInvoiceId,
     datePaid: input.paymentDate,
     amount: input.amount,
     paymentMethod: input.paymentMethod,
     reference: input.reference,
-    description: input.description || \`Payment received on \${format(new Date(input.paymentDate), "PPP")}\`,
+    description: input.description || 'Payment received on ' + format(new Date(input.paymentDate), 'PPP'),
   };
   mockPaymentsData.push(newPayment);
 
@@ -104,12 +104,12 @@ export async function generateInvoice(input: GenerateInvoiceInput): Promise<{ su
   const lineItems: InvoiceLineItem[] = input.items.map((item, index) => {
     const total = item.quantity * item.unitPrice;
     subTotal += total;
-    return { id: \`li\${Date.now()}\${index}\`, ...item, total };
+    return { id: 'li' + Date.now() + index, ...item, total };
   });
 
-  const newInvoiceNumber = \`INV-\${new Date().getFullYear()}-\${String(mockInvoicesData.length + 1).padStart(3, '0')}\`;
+  const newInvoiceNumber = 'INV-' + new Date().getFullYear() + '-' + String(mockInvoicesData.length + 1).padStart(3, '0');
   const newInvoice: Invoice = {
-    id: \`inv\${Date.now()}\`,
+    id: 'inv' + Date.now(),
     invoiceNumber: newInvoiceNumber,
     studentId: input.studentId,
     dateIssued: input.dateIssued || new Date().toISOString(),
