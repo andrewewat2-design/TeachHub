@@ -21,6 +21,15 @@ export class ProviderUnavailableError extends Error {
   }
 }
 
+function copyModel(model: ModelDescriptor): ModelDescriptor {
+  return {
+    ...model,
+    capabilities: [...model.capabilities],
+    allowedDataClassifications: [...model.allowedDataClassifications],
+    dataPolicy: { ...model.dataPolicy },
+  };
+}
+
 /**
  * A deliberately small model registry. Only explicitly approved, enabled
  * models with reviewed no-training terms and a known retention policy can run.
@@ -31,19 +40,30 @@ export class ModelRegistry {
   constructor(models: ModelDescriptor[]) {
     this.models = new Map();
     for (const model of models) {
+      if (!model.id.trim() || !model.providerId.trim()) {
+        throw new Error('Model and provider identifiers must not be empty.');
+      }
+      if (
+        !Number.isFinite(model.maxInputCharacters) || model.maxInputCharacters < 1
+        || !Number.isInteger(model.maxOutputTokens) || model.maxOutputTokens < 1
+        || !Number.isFinite(model.costPer1kInputTokens) || model.costPer1kInputTokens < 0
+      ) {
+        throw new Error(`Invalid limits or cost metadata for model: ${model.id}`);
+      }
       if (this.models.has(model.id)) {
         throw new Error(`Duplicate model identifier: ${model.id}`);
       }
-      this.models.set(model.id, model);
+      this.models.set(model.id, copyModel(model));
     }
   }
 
   get(modelId: string): ModelDescriptor | undefined {
-    return this.models.get(modelId);
+    const model = this.models.get(modelId);
+    return model ? copyModel(model) : undefined;
   }
 
   list(): ModelDescriptor[] {
-    return [...this.models.values()].map(model => ({ ...model }));
+    return [...this.models.values()].map(copyModel);
   }
 }
 
@@ -133,6 +153,9 @@ export class EducationalAgentRuntime {
   ) {
     this.adapters = new Map();
     for (const adapter of adapters) {
+      if (!adapter.providerId.trim()) {
+        throw new Error('Provider adapter identifiers must not be empty.');
+      }
       if (this.adapters.has(adapter.providerId)) {
         throw new Error(`Duplicate provider adapter: ${adapter.providerId}`);
       }
