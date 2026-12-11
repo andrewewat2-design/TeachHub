@@ -1,7 +1,7 @@
 'use server';
 /** Bounded Monte Carlo integration tool for academic use. */
 import { ai } from '@/ai/genkit';
-import { z } from 'zod';
+import { z } from 'genkit';
 import { simulateIntegral } from './monteCarloCore';
 
 const MonteCarloIntegrationInputSchema = z.object({
