@@ -344,7 +344,7 @@ export default function SchedulePage() {
                       <FormItem>
                         <FormLabel>Duration (hours)</FormLabel>
                         <FormControl>
-                          <Input type="number" step="0.5" placeholder="e.g., 1.5" {...field} />
+                          <Input type="number" step="0.5" placeholder="e.g., 1.5" {...field} value={typeof field.value === "number" ? field.value : ""} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -445,7 +445,7 @@ export default function SchedulePage() {
                                 <FormItem>
                                 <FormLabel>My Weekly Hour Target</FormLabel>
                                 <FormControl>
-                                    <Input type="number" {...field} />
+                                    <Input type="number" {...field} value={typeof field.value === "number" ? field.value : ""} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
