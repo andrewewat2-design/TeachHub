@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   refresh-lockfile:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/maintenance/full-repository-audit'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/maintenance/full-repository-audit' && contains(github.event.head_commit.modified, 'package.json')
     runs-on: ubuntu-latest
     permissions:
       contents: write
