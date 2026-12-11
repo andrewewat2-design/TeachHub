@@ -102,7 +102,7 @@ The observed run:
 
 The same npm ci output reported 88 dependency vulnerabilities: 7 low, 36 moderate, 38 high and 7 critical. These are install-time audit counts from 3 December 2026 and require a fresh audit after dependency updates; they are not a verified current vulnerability inventory.
 
-**Status:** Jest configuration and test isolation fixes are included in this branch. Re-run CI is required to verify.
+**Status:** Jest configuration and test isolation fixes are included and verified. The 11 December CI run passed all 17 tests and the production build. Dependency vulnerabilities remain unresolved.
 
 ### TH-SEC-008 — Monte Carlo input and resource controls need hardening
 **Severity:** Medium  
@@ -167,9 +167,10 @@ The following changes have been added to the audit branch after the initial asse
 
 ### Current retest status
 
-- A new CI run is in progress for the latest branch commit. The earlier run exposed a syntax issue in the first prompt update; that prompt was rewritten as a string array and committed for retest.
-- CodeQL was first misconfigured because of escaped workflow expressions; the workflow expressions were corrected and a new run is in progress.
-- The Monte Carlo and privacy gateway unit tests have been added but are not yet confirmed passing.
+- CI run 48758416207 completed successfully: npm ci, TypeScript check, all 3 Jest suites (17 tests), and the production build passed.
+- CodeQL run 48758416466 completed successfully for JavaScript/TypeScript and Python. A successful scan run does not by itself mean there are zero code-scanning alerts.
+- The first prompt serialization and CodeQL workflow expression defects were corrected and retested successfully.
+- The npm install audit summary in the successful CI run reported 111 vulnerabilities: 6 low, 60 moderate, 38 high and 7 critical. This is a summary only; exact advisory-level remediation remains open.
 - Firestore emulator tests, server-action authorization tests and dynamic penetration tests remain unexecuted.
 
 ### Residual release blockers
@@ -183,3 +184,11 @@ The Firestore rules still grant broad access to authenticated users. Several leg
 - OWASP WSTG provides a testing methodology covering identity, authentication, authorization, input validation, cryptography, business logic and dynamic testing. https://wstg.owasp.org/
 - Google currently lists Gemini 3.8 Flash and Gemini 4 Hydrogen among stable models; Gemini 2.0 Flash is retired. https://firebase.google.com/docs/ai-logic/models
 - OWASP LLM02:2025 covers sensitive information disclosure in LLM applications. https://genai.owasp.org/
+
+
+### Final verification snapshot — 2026-12-11
+
+- CI: https://github.com/andrewewat2-design/TeachHub/actions/runs/48758416207 — passed install, TypeScript, 3 test suites / 17 tests, and production build.
+- CodeQL: https://github.com/andrewewat2-design/TeachHub/actions/runs/48758416466 — JavaScript/TypeScript and Python jobs completed successfully.
+- Dependency audit summary during npm ci: 111 vulnerabilities (6 low, 60 moderate, 38 high, 7 critical). No dependency upgrade was made in this remediation slice.
+- Dynamic security testing remains unperformed because there is no supplied staging endpoint and no emulator environment was run.
