@@ -39,7 +39,7 @@ const assessmentFormSchema = z.object({
   instructions: z.string().optional(),
   questions: z.string().min(10, { message: "Questions must be at least 10 characters." }),
   totalMarks: z.coerce.number().positive({ message: "Total marks must be a positive number." }),
-  testDate: z.date({ required_error: "Test date is required." }),
+  testDate: z.date({ error: "Test date is required." }),
 });
 
 type AssessmentFormValues = z.infer<typeof assessmentFormSchema>;
@@ -83,7 +83,7 @@ export default function AssessmentsPage() {
     }
   }, [isClient, fetchInitialData]);
 
-  const form = useForm<AssessmentFormValues>({
+  const form = useForm<z.input<typeof assessmentFormSchema>, any, z.output<typeof assessmentFormSchema>>({
     resolver: zodResolver(assessmentFormSchema),
     defaultValues: { title: "", courseId: "", topic: "", instructions: "", questions: "", totalMarks: 10 },
     mode: "onChange",
