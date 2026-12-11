@@ -17,7 +17,7 @@ const envSchema = z.object({
   NEXT_PUBLIC_VERCEL_URL: z.string().optional(),
   
   // AI/Genkit (server-side only)
-  GOOGLE_GENAI_API_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().optional(),
   
   // Analytics (optional)
   NEXT_PUBLIC_GA_MEASUREMENT_ID: z.string().optional(),
@@ -35,7 +35,7 @@ const parseEnv = (): Env => {
     return envSchema.parse(process.env);
   } catch (error) {
     if (error instanceof z.ZodError) {
-      const missingVars = error.errors
+      const missingVars = error.issues
         .map(err => err.path.join('.'))
         .join(', ');
       
