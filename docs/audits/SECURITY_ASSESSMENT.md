@@ -210,7 +210,7 @@ https://github.com/andrewewat2-design/TeachHub/actions/runs/48761758478
 
 ### Remaining dependency exposure
 
-The full npm audit artifact for the updated lockfile reports 98 vulnerabilities: 0 critical, 16 high and 82 moderate. The remaining high findings include:
+The updated npm audit reports 98 total dependency findings (0 critical, 16 high, 82 moderate) across all dependencies. The production-only audit reports 77 (0 critical, 12 high, 65 moderate). The remaining high findings include:
 - Firebase / @grpc/grpc-js: the available fix requires Firebase 13.5.0, a major upgrade not included in this pass.
 - Genkit core and its internal Zod 3 dependency: no safe upstream fix was available in the current compatible package set.
 - PostCSS: npm reports the available fix through a Next.js 16 major upgrade.
@@ -224,7 +224,7 @@ The dependency-review GitHub Action was tested but could not run because the rep
 
 - CI run 48761758478: dependency lockfile refresh, npm ci, TypeScript check, all 17 unit tests and production build passed.
 - CodeQL run 48761758492: JavaScript/TypeScript and Python analysis jobs completed successfully.
-- Dependency audit run 48761758484: generated a full npm audit artifact. The new workflow also produces a production-only report.
+- Dependency audit run 48762320337: generated full and production-only reports. Full dependency tree: 98 findings (0 critical, 16 high, 82 moderate). Production dependency tree: 77 findings (0 critical, 12 high, 65 moderate).
 - No Firebase Emulator Suite tests or live/staging penetration tests have been executed.
 - No real student data, production endpoint or institution infrastructure was accessed.
 
