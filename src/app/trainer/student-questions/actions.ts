@@ -8,7 +8,7 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export async function submitStudentQuestion(questionData: StudentQuestionInput): Promise<{ success: boolean; message?: string }> {
   await delay(500);
   const newQuestion: StudentQuestion = {
-    id: \`sq_\${Date.now()}_\${Math.random().toString(36).substring(2,7)}\`,
+    id: 'sq_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
     studentId: questionData.studentId,
     studentName: questionData.studentName,
     courseId: questionData.courseId,
