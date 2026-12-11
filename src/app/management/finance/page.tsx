@@ -294,7 +294,7 @@ export default function AdminFinancePage() {
           <Form {...paymentForm}>
             <form onSubmit={paymentForm.handleSubmit(onRecordPaymentSubmit)} className="space-y-4 py-4">
               <FormField control={paymentForm.control} name="amount" render={({ field }) => (
-                  <FormItem><FormLabel>Amount (KES)</FormLabel><FormControl><Input type="number" placeholder="5000" {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Amount (KES)</FormLabel><FormControl><Input type="number" placeholder="5000" {...field} value={typeof field.value === "number" ? field.value : ""} /></FormControl><FormMessage /></FormItem>
               )}/>
               <FormField control={paymentForm.control} name="paymentDate" render={({ field }) => (
                   <FormItem className="flex flex-col"><FormLabel>Payment Date</FormLabel>
@@ -364,10 +364,10 @@ export default function AdminFinancePage() {
                     )}/>
                     <div className="grid grid-cols-2 gap-3">
                       <FormField control={invoiceForm.control} name={`items.${index}.quantity`} render={({ field }) => (
-                        <FormItem><FormLabel>Quantity</FormLabel><FormControl><Input type="number" placeholder="1" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Quantity</FormLabel><FormControl><Input type="number" placeholder="1" {...field} value={typeof field.value === "number" ? field.value : ""} /></FormControl><FormMessage /></FormItem>
                       )}/>
                       <FormField control={invoiceForm.control} name={`items.${index}.unitPrice`} render={({ field }) => (
-                        <FormItem><FormLabel>Unit Price (KES)</FormLabel><FormControl><Input type="number" placeholder="50000" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Unit Price (KES)</FormLabel><FormControl><Input type="number" placeholder="50000" {...field} value={typeof field.value === "number" ? field.value : ""} /></FormControl><FormMessage /></FormItem>
                       )}/>
                     </div>
                   </div>
