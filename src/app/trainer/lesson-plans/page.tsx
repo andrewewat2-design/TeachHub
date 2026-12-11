@@ -72,7 +72,7 @@ export default function LessonPlansPage() {
     setIsClient(true);
   }, []);
 
-  const form = useForm<LessonPlanFormValues>({
+  const form = useForm<z.input<typeof lessonPlanFormSchema>, any, z.output<typeof lessonPlanFormSchema>>({
     resolver: zodResolver(lessonPlanFormSchema),
     defaultValues: { title: "", topic: "", studentAudience: "", isCbcCurriculum: false, keyPointsForNotes: "", noteFormat: "detailed-paragraph", languageOutputStyle: "standard", lessonNotesContent: "", objectives: "", activities: "", materials: "", assessment: ""},
     mode: "onChange",
