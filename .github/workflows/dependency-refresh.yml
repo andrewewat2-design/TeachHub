@@ -1,0 +1,67 @@
+name: Dependency Refresh
+
+on:
+  push:
+    branches:
+      - "maintenance/full-repository-audit"
+    paths:
+      - "package.json"
+      - ".github/workflows/dependency-refresh.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-and-verify:
+    name: Refresh lockfile and verify dependency migration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NODE_ENV: test
+      NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ci-placeholder.firebaseapp.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ci-placeholder
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ci-placeholder.appspot.com
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+      NEXT_PUBLIC_FIREBASE_APP_ID: "1:000000000000:web:ci-placeholder"
+      GEMINI_API_KEY: ci-placeholder
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Regenerate lockfile
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Apply non-breaking npm security fixes
+        run: npm audit fix --package-lock-only --ignore-scripts || true
+      - name: Commit refreshed lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- package-lock.json; then
+            git add package-lock.json
+            git commit -m "chore: refresh dependency lockfile"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+      - name: Install exactly from refreshed lockfile
+        run: npm ci
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test -- --ci --runInBand
+      - name: Production build
+        run: npm run build
+      - name: Create dependency advisory report
+        shell: bash
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify(a.metadata?.vulnerabilities ?? {}, null, 2));"
+      - name: Upload dependency advisory report
+        uses: actions/upload-artifact@v4
+        with:
+          name: post-remediation-npm-audit
+          path: npm-audit.json
+          if-no-files-found: error
+          retention-days: 30
