@@ -41,7 +41,7 @@ export async function getStudentAcademicRecord(studentId: string): Promise<Acade
       const assessmentResults: AssessmentResult[] = [];
 
       for (const assessment of assessments) {
-        const markDoc = await getDoc(doc(db, 'studentMarks', \`\${assessment.id}_\${studentId}\`));
+        const markDoc = await getDoc(doc(db, 'studentMarks', assessment.id + '_' + studentId));
         const markData = markDoc.exists() ? markDoc.data() : { mark: null, comments: '' };
         assessmentResults.push({
           assessmentId: assessment.id,
