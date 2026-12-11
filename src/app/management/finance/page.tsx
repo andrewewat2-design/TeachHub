@@ -31,8 +31,8 @@ import { getStudentsFinancialSummaries, getStudentFinancialDetails, recordPaymen
 const recordPaymentSchema = z.object({
   studentId: z.string(), // Will be hidden, pre-filled
   amount: z.coerce.number().positive({ message: "Amount must be positive." }),
-  paymentDate: z.date({ required_error: "Payment date is required."}),
-  paymentMethod: z.enum(["Bank Transfer", "Card", "Cash", "Mobile Money"], { required_error: "Payment method is required."}),
+  paymentDate: z.date({ error: "Payment date is required."}),
+  paymentMethod: z.enum(["Bank Transfer", "Card", "Cash", "Mobile Money"], { error: "Payment method is required."}),
   description: z.string().optional(),
   reference: z.string().optional(),
   applyToInvoiceId: z.string().optional(),
@@ -47,7 +47,7 @@ const invoiceLineItemSchema = z.object({
 const generateInvoiceSchema = z.object({
   studentId: z.string(), // Will be hidden, pre-filled
   items: z.array(invoiceLineItemSchema).min(1, "At least one line item is required."),
-  dueDate: z.date({required_error: "Due date is required."}),
+  dueDate: z.date({error: "Due date is required."}),
 });
 type GenerateInvoiceFormValues = z.infer<typeof generateInvoiceSchema>;
 
@@ -63,12 +63,12 @@ export default function AdminFinancePage() {
   const [isRecordPaymentModalOpen, setIsRecordPaymentModalOpen] = useState(false);
   const [isGenerateInvoiceModalOpen, setIsGenerateInvoiceModalOpen] = useState(false);
 
-  const paymentForm = useForm<RecordPaymentFormValues>({
+  const paymentForm = useForm<z.input<typeof recordPaymentSchema>, any, z.output<typeof recordPaymentSchema>>({
     resolver: zodResolver(recordPaymentSchema),
     defaultValues: { amount: 0, paymentDate: new Date(), paymentMethod: undefined, description: "", reference: "", applyToInvoiceId: "" },
   });
 
-  const invoiceForm = useForm<GenerateInvoiceFormValues>({
+  const invoiceForm = useForm<z.input<typeof generateInvoiceSchema>, any, z.output<typeof generateInvoiceSchema>>({
     resolver: zodResolver(generateInvoiceSchema),
     defaultValues: { items: [{ description: "", quantity: 1, unitPrice: 0 }], dueDate: new Date() },
   });
