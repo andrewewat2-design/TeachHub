@@ -39,3 +39,12 @@ This file replaces the previous improvement summary, which made production-readi
 ## Release rule
 
 A visible page, button, AI response or generated file is not evidence that the underlying capability is implemented. A feature may be described as complete only after its real data path, authorization, failure handling, tests and user-visible limitations have been verified.
+
+
+## Security remediation update — 2026-12-11
+
+An initial security remediation slice is being developed on the existing audit branch. It includes removal of the student mock-auth fallback and trainer self-registration, reduced sensitive logging in selected actions, a typed minimisation boundary for the academic-question AI flow, bounded numerical-tool execution, unit tests, CodeQL automation and Dependabot configuration.
+
+**Not complete:** tenant-aware server-side authorization, secure Firestore rules, Firebase session verification, full AI provider gateway, Genkit/model migration, dependency remediation, emulator tests and dynamic penetration testing. The application remains unsuitable for real student, staff, assessment or financial data until these controls are implemented and verified.
+
+The security assessment is at docs/audits/SECURITY_ASSESSMENT.md; the privacy baseline is at docs/security/PRIVACY_AND_DATA_PROTECTION_BASELINE.md; the controlled test plan is at docs/security/PENETRATION_TEST_PLAN.md.
