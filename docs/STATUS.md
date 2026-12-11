@@ -13,7 +13,7 @@ This file replaces the previous improvement summary, which made production-readi
 - Genkit flow definitions for academic assistance, lesson-note generation, timetable analysis and trainer analysis.
 - Initial architecture documents for multi-tenant evolution, personal workspace/integrations, and integrity/provenance.
 - Isolated Python SHA-256 and hash-chain reference implementation with unit tests.
-- A provider-neutral Educational Agent Runtime core with model policy filtering, curriculum/lesson context prompt assembly, adapter dispatch and unit tests. This core is not yet wired into the existing application flows.
+- Provider-neutral Educational Agent Runtime core, generic Genkit transport adapter, policy filtering, curriculum/lesson prompt assembly and automated tests. These components are not yet registered in the live application flows.
 
 ## Demonstration-only or incomplete areas
 
@@ -25,7 +25,7 @@ This file replaces the previous improvement summary, which made production-readi
 - The Engineering Design service returns placeholder specifications, images, schedules, simulation results, CAD data and exports.
 - Several management dashboard cards are placeholders.
 - The existing academic assistant and other AI flows still use the current Genkit integration directly; provider-independent model switching is not yet available in the user interface.
-- The new runtime has no production provider adapter, persistent session store, trusted identity resolver or tenant authorization integration.
+- The new runtime has no registered production adapter instance, persistent session store, trusted identity resolver or tenant authorization integration.
 
 ## Not yet verified
 
