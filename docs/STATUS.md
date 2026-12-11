@@ -27,18 +27,36 @@ This file replaces the previous improvement summary, which made production-readi
 - The existing academic assistant and other AI flows still use the current Genkit integration directly; provider-independent model switching is not yet available in the user interface.
 - The new runtime has no registered production adapter instance, persistent session store, trusted identity resolver or tenant authorization integration.
 
-## Not yet verified
+## Verified in CI — 11 December 2026
 
-- Full production build on a clean environment for the latest runtime commit.
-- Full test suite and meaningful coverage for the latest runtime commit.
-- Dependency vulnerability status after remediation.
+Latest CI run: https://github.com/andrewewat2-design/TeachHub/actions/runs/48765992614
+
+- Locked dependency installation passed.
+- TypeScript check passed.
+- All 5 Jest suites passed: 27 tests total.
+- Production build passed.
+
+CodeQL run: https://github.com/andrewewat2-design/TeachHub/actions/runs/48765897204 — JavaScript/TypeScript and Python analysis jobs completed successfully. A successful workflow is not a statement that the repository has zero CodeQL alerts.
+
+Dependency audit run: https://github.com/andrewewat2-design/TeachHub/actions/runs/48765992664:
+- Full dependency tree: 98 findings (0 critical, 16 high, 82 moderate, 0 low).
+- Production dependency tree: 77 findings (0 critical, 12 high, 65 moderate, 0 low).
+
+The detailed evidence and release decision are in `docs/audits/FINAL_REMEDIATION_REPORT.md`.
+
+## Not yet verified or complete
+
+- Adequate test coverage across the whole application; the 27 passing tests do not prove coverage completeness.
 - Tenant isolation and role authorization.
+- Secure tenant-aware Firestore rules and Firebase server-session verification.
 - Data migration, backups, restore and audit retention.
 - Accessibility across all routes.
 - PWA offline and update behaviour.
 - Production deployment and operational monitoring.
 - End-to-end provider switching with multiple approved providers.
+- Application-wide AI privacy gateway and provider terms verification.
 - Engineering Drawing lesson flow using video/PDF/drawing resource context.
+- Firebase Emulator Suite authorization tests and dynamic penetration testing.
 
 ## Release rule
 
@@ -46,12 +64,10 @@ A visible page, button, AI response or generated file is not evidence that the u
 
 ## Security remediation update — 2026-12-11
 
-An initial security remediation slice is being developed on the existing audit branch. It includes removal of the student mock-auth fallback and trainer self-registration, reduced sensitive logging in selected actions, a typed minimisation boundary for the academic-question AI flow, bounded numerical-tool execution, unit tests, CodeQL automation and Dependabot configuration.
-
-**Previously verified in CI:** TypeScript check, all 17 then-existing unit tests, production build, and CodeQL scans for JavaScript/TypeScript and Python passed on 2026-12-11. Full npm audit reports 98 findings (0 critical, 16 high, 82 moderate); production-only audit reports 77 (0 critical, 12 high, 65 moderate). The latest runtime code has triggered a fresh CI run; its results are pending and must not be inferred from earlier runs.
+The maintenance branch includes removal of the student mock-auth fallback and trainer self-registration, reduced sensitive logging in selected actions, a typed minimisation boundary for the academic-question AI flow, bounded numerical-tool execution, the provider-neutral Educational Agent Runtime foundation, unit tests, CodeQL automation and Dependabot configuration.
 
 **Not complete:** tenant-aware server-side authorization, secure Firestore rules, Firebase session verification, full AI provider gateway, remaining dependency remediation, emulator tests and dynamic penetration testing. The application remains unsuitable for real student, staff, assessment or financial data until these controls are implemented and verified.
 
-The security assessment is at `docs/audits/SECURITY_ASSESSMENT.md`; the privacy baseline is at `docs/security/PRIVACY_AND_DATA_PROTECTION_BASELINE.md`; the controlled test plan is at `docs/security/PENETRATION_TEST_PLAN.md`. The Educational Agent Runtime design and implementation status are at `docs/architecture/EDUCATIONAL_AGENT_RUNTIME.md`.
+The security assessment is at `docs/audits/SECURITY_ASSESSMENT.md`; the final remediation report is at `docs/audits/FINAL_REMEDIATION_REPORT.md`; the privacy baseline is at `docs/security/PRIVACY_AND_DATA_PROTECTION_BASELINE.md`; the controlled test plan is at `docs/security/PENETRATION_TEST_PLAN.md`. The Educational Agent Runtime design and implementation status are at `docs/architecture/EDUCATIONAL_AGENT_RUNTIME.md`.
 
 The dependency migration now uses Next.js 15.5.29, Genkit 1.45.0, the supported Google GenAI plugin, Gemini 3.8 Flash, Zod 4.6.7 and the matching React Hook Form resolver. Provider-side interaction storage is explicitly disabled. This is not a complete provider privacy gateway.
