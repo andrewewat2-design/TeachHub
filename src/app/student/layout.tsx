@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -6,37 +5,31 @@ import type { ReactNode } from "react";
 import { TeachHubLogo } from "@/components/icons/TeachHubLogo";
 import { Button } from "@/components/ui/button";
 import { LogOut, UserCircle, CreditCard, LayoutDashboard, GraduationCap, Loader2 } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation"; 
+import { usePathname, useRouter } from "next/navigation";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import React, { useState, useEffect } from "react";
 
-
 export default function StudentAppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter(); 
+  const router = useRouter();
   const { toast } = useToast();
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!auth) {
-        // Mock auth if firebase is not initialized
-        console.warn("Firebase Auth not initialized. Using mock user.");
-        setUser({ uid: "mock-student", email: "mock@student.com" });
-        setLoading(false);
-        return;
+      setUser(null);
+      setLoading(false);
+      if (pathname !== '/student/login') router.replace('/student/login');
+      return;
     }
 
-    if(!auth) return; const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-      } else {
-        setUser(null);
-        if (pathname !== '/student/login') {
-          router.push('/student/login');
-        }
+    const unsubscribe = onAuthStateChanged(auth, currentUser => {
+      setUser(currentUser);
+      if (!currentUser && pathname !== '/student/login') {
+        router.replace('/student/login');
       }
       setLoading(false);
     });
@@ -46,19 +39,18 @@ export default function StudentAppLayout({ children }: { children: ReactNode }) 
 
   const handleLogout = async () => {
     if (!auth) {
-        router.push('/student/login');
-        return;
+      router.replace('/student/login');
+      return;
     }
     try {
-      if(auth) { await signOut(auth); }
+      await signOut(auth);
       toast({ title: "Logged Out", description: "You have been successfully signed out." });
-      router.push('/student/login'); 
-    } catch (error) {
-        console.error("Error signing out: ", error);
-        toast({ title: "Logout Failed", description: "An error occurred while signing out.", variant: "destructive" });
+      router.push('/student/login');
+    } catch {
+      toast({ title: "Logout Failed", description: "An error occurred while signing out.", variant: "destructive" });
     }
   };
-  
+
   const isLoginPage = pathname === '/student/login';
 
   if (loading) {
@@ -70,13 +62,8 @@ export default function StudentAppLayout({ children }: { children: ReactNode }) 
     );
   }
 
-  if (isLoginPage) {
-    return <main>{children}</main>;
-  }
-
-  if (!user) {
-     return null; // Render nothing while redirecting
-  }
+  if (isLoginPage) return <main>{children}</main>;
+  if (!user) return null;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -105,9 +92,7 @@ export default function StudentAppLayout({ children }: { children: ReactNode }) 
           </div>
         </div>
       </header>
-      <main className="flex-1 container mx-auto p-4 md:p-8">
-       {children}
-      </main>
+      <main className="flex-1 container mx-auto p-4 md:p-8">{children}</main>
       <footer className="py-6 md:px-8 md:py-0 border-t">
         <div className="container flex flex-col items-center justify-between gap-4 md:h-20 md:flex-row">
           <p className="text-balance text-center text-sm leading-loose text-muted-foreground md:text-left">
