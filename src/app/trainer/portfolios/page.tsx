@@ -64,12 +64,12 @@ const portfolioEvidenceSchema = z.object({
   id: z.string().optional(),
   studentName: z.string().min(2, { message: "Student name must be at least 2 characters." }),
   courseName: z.string().min(3, { message: "Course name must be at least 3 characters." }),
-  cbetLevel: z.enum(cbetLevels, { required_error: "CBET Level is required." }),
+  cbetLevel: z.enum(cbetLevels, { error: "CBET Level is required." }),
   evidenceTitle: z.string().min(3, { message: "Evidence title must be at least 3 characters." }),
-  evidenceType: z.enum(evidenceTypes, { required_error: "Evidence type is required." }),
+  evidenceType: z.enum(evidenceTypes, { error: "Evidence type is required." }),
   evidenceDescription: z.string().min(10, { message: "Description must be at least 10 characters." }),
   evidenceLink: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
-  dateAdded: z.date({ required_error: "Date is required." }),
+  dateAdded: z.date({ error: "Date is required." }),
   trainerNotes: z.string().optional(),
 });
 
@@ -98,7 +98,7 @@ export default function StudentPortfoliosPage() {
     setIsClient(true);
   }, []);
 
-  const form = useForm<PortfolioEvidenceFormValues>({
+  const form = useForm<z.input<typeof portfolioEvidenceSchema>, any, z.output<typeof portfolioEvidenceSchema>>({
     resolver: zodResolver(portfolioEvidenceSchema),
     defaultValues: { studentName: "", courseName: "", evidenceTitle: "", evidenceDescription: "", evidenceLink: "", trainerNotes: "" },
     mode: "onChange",
