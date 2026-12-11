@@ -34,7 +34,7 @@ const resourceFormSchema = z.object({
   id: z.string(),
   title: z.string().min(3, "Title must be at least 3 characters."),
   url: z.string().url("Please enter a valid URL."),
-  type: z.enum(resourceTypes, { required_error: "Please select a resource type."}),
+  type: z.enum(resourceTypes, { error: "Please select a resource type."}),
 });
 type ResourceFormValues = z.infer<typeof resourceFormSchema>;
 
@@ -58,7 +58,7 @@ export default function CoursesAndGradingPage() {
   const [isResourceModalOpen, setIsResourceModalOpen] = useState(false);
   const [editingResource, setEditingResource] = useState<CourseResource | null>(null);
 
-  const resourceForm = useForm<ResourceFormValues>({
+  const resourceForm = useForm<z.input<typeof resourceFormSchema>, any, z.output<typeof resourceFormSchema>>({
     resolver: zodResolver(resourceFormSchema),
     defaultValues: { id: "", title: "", url: "", type: "Link" },
   });

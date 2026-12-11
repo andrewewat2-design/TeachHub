@@ -41,7 +41,7 @@ import type { AnalyzeTrainerPerformanceOutput, AnalyzeTrainerPerformanceInput } 
 const scheduleFormSchema = z.object({
   id: z.string().optional(),
   trainer: z.string().min(1, { message: "Trainer selection is required." }),
-  sessionDate: z.date({ required_error: "Session date is required." }),
+  sessionDate: z.date({ error: "Session date is required." }),
   sessionTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, { message: "Invalid time format (HH:MM)." }),
   venue: z.string().min(2, { message: "Venue must be at least 2 characters." }),
   topic: z.string().min(3, { message: "Topic must be at least 3 characters." }),
@@ -88,7 +88,7 @@ export default function SchedulePage() {
     setIsClient(true);
   }, []);
 
-  const scheduleUiForm = useForm<ScheduleFormValues>({
+  const scheduleUiForm = useForm<z.input<typeof scheduleFormSchema>, any, z.output<typeof scheduleFormSchema>>({
     resolver: zodResolver(scheduleFormSchema),
     defaultValues: {
       trainer: CURRENT_TRAINER_ID,
@@ -101,7 +101,7 @@ export default function SchedulePage() {
     mode: "onChange",
   });
 
-  const performanceUiForm = useForm<PerformanceFormValues>({
+  const performanceUiForm = useForm<z.input<typeof performanceFormSchema>, any, z.output<typeof performanceFormSchema>>({
     resolver: zodResolver(performanceFormSchema),
     defaultValues: {
       weeklyHourTarget: 30,
@@ -344,7 +344,7 @@ export default function SchedulePage() {
                       <FormItem>
                         <FormLabel>Duration (hours)</FormLabel>
                         <FormControl>
-                          <Input type="number" step="0.5" placeholder="e.g., 1.5" {...field} />
+                          <Input type="number" step="0.5" placeholder="e.g., 1.5" {...field} value={typeof field.value === "number" ? field.value : ""} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -445,7 +445,7 @@ export default function SchedulePage() {
                                 <FormItem>
                                 <FormLabel>My Weekly Hour Target</FormLabel>
                                 <FormControl>
-                                    <Input type="number" {...field} />
+                                    <Input type="number" {...field} value={typeof field.value === "number" ? field.value : ""} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>

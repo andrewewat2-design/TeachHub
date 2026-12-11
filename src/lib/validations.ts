@@ -26,7 +26,7 @@ export const registerSchema = z.object({
   password: passwordSchema,
   confirmPassword: z.string(),
   role: z.enum(['student', 'trainer'], {
-    required_error: 'Please select a role',
+    error: 'Please select a role',
   }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
@@ -81,7 +81,7 @@ export const assessmentSchema = z.object({
   type: z.enum(['quiz', 'assignment', 'project', 'exam', 'practical']),
   totalMarks: z.number().min(1, 'Total marks must be at least 1'),
   dueDate: z.date({
-    required_error: 'Due date is required',
+    error: 'Due date is required',
   }),
   courseId: z.string().min(1, 'Course is required'),
 });

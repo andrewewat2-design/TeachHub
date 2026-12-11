@@ -1,0 +1,59 @@
+name: Dependency Audit
+
+on:
+  push:
+    branches:
+      - "maintenance/**"
+  pull_request:
+    branches:
+      - main
+      - "maintenance/**"
+      - "architecture/**"
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  npm-audit:
+    name: Full and production dependency vulnerability inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generate full and production advisory reports
+        shell: bash
+        run: |
+          npm audit --json > npm-audit-full.json || true
+          npm audit --omit=dev --json > npm-audit-production.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          for (const file of ['npm-audit-full.json', 'npm-audit-production.json']) {
+            const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+            console.log(file + ' summary:');
+            console.log(JSON.stringify(report.metadata?.vulnerabilities ?? {}, null, 2));
+            const entries = Object.entries(report.vulnerabilities ?? {}).map(([name, item]) => ({
+              package: name,
+              severity: item.severity,
+              direct: item.isDirect,
+              range: item.range,
+              fixAvailable: item.fixAvailable,
+              advisories: (item.via ?? []).map(v => typeof v === 'string' ? v : v.title),
+            }));
+            console.log(file + ' affected packages:');
+            console.log(JSON.stringify(entries, null, 2));
+          }
+          NODE
+      - name: Upload advisory reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-reports
+          path: npm-audit-*.json
+          if-no-files-found: error
+          retention-days: 30

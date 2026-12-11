@@ -1,115 +1,76 @@
-
 'use server';
 
-import { 
-  suggestLessonPlanElements as genkitSuggestElements, 
-  type SuggestLessonPlanElementsInput, 
-  type SuggestLessonPlanElementsOutput 
+import {
+  suggestLessonPlanElements as genkitSuggestElements,
+  type SuggestLessonPlanElementsInput,
+  type SuggestLessonPlanElementsOutput
 } from '@/ai/flows/suggest-lesson-plan-elements';
-
 import {
   generateLessonNotes as genkitGenerateNotes,
   type GenerateLessonNotesInput,
   type GenerateLessonNotesOutput
 } from '@/ai/flows/generate-lesson-notes-flow';
-
 import { db } from '@/lib/firebase';
 import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 
 export async function getAiSuggestions(input: SuggestLessonPlanElementsInput): Promise<SuggestLessonPlanElementsOutput> {
   try {
-    const result = await genkitSuggestElements(input);
-    return result;
+    return await genkitSuggestElements(input);
   } catch (error) {
-    console.error("Error getting AI suggestions:", error);
-    if (error instanceof Error) {
-        throw new Error(`Failed to get AI suggestions: ${error.message}`);
-    }
-    throw new Error("An unknown error occurred while fetching AI suggestions.");
+    console.error('Lesson-plan suggestion failed:', error instanceof Error ? error.name : 'UnknownError');
+    throw new Error('Unable to generate lesson-plan suggestions right now.');
   }
 }
 
 export async function getAiLessonNotes(input: GenerateLessonNotesInput): Promise<GenerateLessonNotesOutput> {
   try {
-    // Ensure isCbcCurriculum is explicitly passed, defaulting to false if undefined
-    const concreteInput = {
-      ...input,
-      isCbcCurriculum: input.isCbcCurriculum ?? false,
-    };
-    const result = await genkitGenerateNotes(concreteInput);
-    return result;
+    return await genkitGenerateNotes({ ...input, isCbcCurriculum: input.isCbcCurriculum ?? false });
   } catch (error) {
-    console.error("Error generating AI lesson notes:", error);
-    if (error instanceof Error) {
-        throw new Error(`Failed to generate AI lesson notes: ${error.message}`);
-    }
-    throw new Error("An unknown error occurred while generating AI lesson notes.");
+    console.error('Lesson-note generation failed:', error instanceof Error ? error.name : 'UnknownError');
+    throw new Error('Unable to generate lesson notes right now.');
   }
 }
 
-
+// Legacy Firestore actions: server-side identity, tenant and trainer authorization are not yet implemented.
 export async function getLessonPlans(): Promise<any[]> {
-    try {
-        if(!db) return []; const lessonPlansCol = collection(db, 'lessonPlans');
-        const snapshot = await getDocs(lessonPlansCol);
-        if (snapshot.empty) {
-            return [];
-        }
-        const lessonPlans = snapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data(),
-        }));
-        return lessonPlans;
-    } catch (error) {
-        console.error("Error fetching lesson plans from Firestore:", error);
-        if (error instanceof Error) {
-            throw new Error(`Failed to fetch lesson plans: ${error.message}`);
-        }
-        throw new Error("An unknown error occurred while fetching lesson plans.");
-    }
+  try {
+    if (!db) return [];
+    const snapshot = await getDocs(collection(db, 'lessonPlans'));
+    return snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+  } catch (error) {
+    console.error('Lesson-plan retrieval failed:', error instanceof Error ? error.name : 'UnknownError');
+    throw new Error('Unable to retrieve lesson plans right now.');
+  }
 }
 
-
 export async function saveLessonPlan(lessonPlanData: any) {
-  console.log("Saving lesson plan to Firestore:", lessonPlanData);
   try {
     const { id, ...dataToSave } = lessonPlanData;
-    // Note: In a real app, you would also save a trainerId here
-    // dataToSave.trainerId = 'some-trainer-id';
+    if (!db) return { success: false, message: 'Database unavailable.' };
 
     if (id) {
       dataToSave.updatedAt = serverTimestamp();
-      if(!db) return {success: false, message: 'DB Error'}; const lessonPlanDoc = doc(db, 'lessonPlans', id);
-      await updateDoc(lessonPlanDoc, dataToSave);
-      return { success: true, message: "Lesson plan updated successfully!", id: id };
-    } else {
-      dataToSave.createdAt = serverTimestamp();
-      if(!db) return {success: false, message: 'DB Error'}; const docRef = await addDoc(collection(db, 'lessonPlans'), dataToSave);
-      return { success: true, message: "Lesson plan saved successfully!", id: docRef.id };
+      await updateDoc(doc(db, 'lessonPlans', id), dataToSave);
+      return { success: true, message: 'Lesson plan updated successfully!', id };
     }
+
+    dataToSave.createdAt = serverTimestamp();
+    const docRef = await addDoc(collection(db, 'lessonPlans'), dataToSave);
+    return { success: true, message: 'Lesson plan saved successfully!', id: docRef.id };
   } catch (error) {
-    console.error("Error saving lesson plan to Firestore:", error);
-    if (error instanceof Error) {
-        throw new Error(`Failed to save lesson plan: ${error.message}`);
-    }
-    throw new Error("An unknown error occurred while saving lesson plan.");
+    console.error('Lesson-plan save failed:', error instanceof Error ? error.name : 'UnknownError');
+    throw new Error('Unable to save the lesson plan right now.');
   }
 }
 
 export async function deleteLessonPlan(lessonPlanId: string) {
-  if(!db) return {success: false, message: 'DB Error'};
-  console.log("Deleting lesson plan from Firestore:", lessonPlanId);
+  if (!db) return { success: false, message: 'Database unavailable.' };
   try {
-    if (!lessonPlanId) {
-        throw new Error("No lesson plan ID provided for deletion.");
-    }
+    if (!lessonPlanId) throw new Error('Lesson plan ID is required.');
     await deleteDoc(doc(db, 'lessonPlans', lessonPlanId));
-    return { success: true, message: "Lesson plan deleted successfully!" };
+    return { success: true, message: 'Lesson plan deleted successfully!' };
   } catch (error) {
-    console.error("Error deleting lesson plan from Firestore:", error);
-    if (error instanceof Error) {
-        throw new Error(`Failed to delete lesson plan: ${error.message}`);
-    }
-    throw new Error("An unknown error occurred while deleting lesson plan.");
+    console.error('Lesson-plan deletion failed:', error instanceof Error ? error.name : 'UnknownError');
+    throw new Error('Unable to delete the lesson plan right now.');
   }
 }

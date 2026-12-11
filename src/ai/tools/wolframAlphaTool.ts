@@ -1,68 +1,49 @@
-
 'use server';
-/**
- * @fileOverview A Genkit tool for querying Wolfram Alpha.
- *
- * - askWolframAlpha - A tool that allows querying Wolfram Alpha.
- * - WolframAlphaQueryInput - Input schema for the tool.
- * - WolframAlphaQueryOutput - Output schema for the tool.
- */
-
+/** Bounded Wolfram Alpha Short Answers integration. */
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const WolframAlphaQueryInputSchema = z.object({
-  query: z.string().max(250, "Query is too long").describe('The query to send to Wolfram Alpha (e.g., "derivative of x^3 * sin(x)", "plot sin(x) from -pi to pi", "integrate 1/(x^2+1) dx from 0 to 1").'),
-});
-type WolframAlphaQueryInput = z.infer<typeof WolframAlphaQueryInputSchema>;
+  query: z.string().trim().min(1).max(250).describe('A concise mathematical or factual query.'),
+}).strict();
 
-const WolframAlphaQueryOutputSchema = z.string().describe("The result from Wolfram Alpha, typically plain text or a description of an image/plot. If the query is for a plot, this might describe the plot or provide a placeholder for where plot data would go.");
-type WolframAlphaQueryOutput = z.infer<typeof WolframAlphaQueryOutputSchema>;
+const WolframAlphaQueryOutputSchema = z.string()
+  .describe('A short computational result. Treat it as evidence to explain, not a verified academic decision.');
 
-/**
- * A Genkit tool to query Wolfram Alpha using the Short Answers API.
- * This tool requires a Wolfram Alpha AppID, configured for the Short Answers API,
- * to be set in the environment variables as WOLFRAM_ALPHA_APPID.
- */
 export const askWolframAlpha = ai.defineTool(
   {
     name: 'askWolframAlpha',
-    description: 'Queries the Wolfram Alpha computational knowledge engine for mathematical computations, formula information, step-by-step solutions, or plot data. Use for specific, well-defined mathematical or factual questions.',
+    description: 'Queries Wolfram Alpha for a concise mathematical computation or factual result.',
     inputSchema: WolframAlphaQueryInputSchema,
     outputSchema: WolframAlphaQueryOutputSchema,
   },
-  async (input: WolframAlphaQueryInput): Promise<WolframAlphaQueryOutput> => {
+  async (input): Promise<string> => {
     const apiKey = process.env.WOLFRAM_ALPHA_APPID;
+    if (!apiKey) return '[Wolfram Alpha is not configured for this environment.]';
 
-    if (!apiKey) {
-      const errorMessage = `Wolfram Alpha tool called with query: "${input.query}". ` +
-        `However, the WOLFRAM_ALPHA_APPID environment variable is not set. The tool cannot function without it.`;
-      console.warn(errorMessage);
-      // Inform the calling LLM that the tool is configured incorrectly.
-      return `[Tool Execution Error: The Wolfram Alpha API key (WOLFRAM_ALPHA_APPID) is not configured in the environment. Please ask the user to configure it.]`;
-    }
-
-    // Using the Short Answers API, which is designed to return a single line of text.
     try {
-      const encodedQuery = encodeURIComponent(input.query);
-      const response = await fetch(`https://api.wolframalpha.com/v1/result?appid=${apiKey}&i=${encodedQuery}`);
+      const url = new URL('https://api.wolframalpha.com/v1/result');
+      url.searchParams.set('appid', apiKey);
+      url.searchParams.set('i', input.query);
+
+      const response = await fetch(url, {
+        method: 'GET',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000),
+      });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        // Handle specific Wolfram Alpha non-understanding cases gracefully.
-        if (response.status === 501 && errorText.includes("did not understand")) {
-            return `[Wolfram Alpha did not understand the query: "${input.query}"]`;
+        if (response.status === 501) {
+          return '[Wolfram Alpha could not interpret this query. Please clarify the mathematical expression.]';
         }
-        console.error(`Wolfram Alpha API error for query "${input.query}": ${response.status} ${response.statusText}`, errorText);
-        return `[Error querying Wolfram Alpha for "${input.query}": ${response.statusText}. Details: ${errorText}]`;
+        return '[The external computation service is temporarily unavailable.]';
       }
 
       const resultText = await response.text();
-      return resultText;
-
-    } catch (error: any) {
-      console.error(`Error calling Wolfram Alpha API for query "${input.query}":`, error);
-      return `[Exception while querying Wolfram Alpha for "${input.query}": ${error.message}]`;
+      if (!resultText.trim()) return '[The external computation service returned an empty result.]';
+      return resultText.slice(0, 4000);
+    } catch {
+      return '[The external computation service timed out or could not be reached.]';
     }
-  }
+  },
 );
