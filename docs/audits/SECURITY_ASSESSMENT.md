@@ -150,3 +150,36 @@ Observed run: https://github.com/andrewewat2-design/TeachHub/actions/runs/470934
 ## 6. Conclusion
 
 This is a partial source-based security assessment, not a certification or completed penetration test. The current authorization gaps are release blockers for real student data. The code changes in this branch are an initial remediation slice; they do not make TeachHub production-ready.
+
+
+## 7. Remediation work added in this review
+
+The following changes have been added to the audit branch after the initial assessment:
+
+- Removed the mock authenticated-user fallback from the student portal layout. If Firebase Auth is unavailable, the portal now returns the user to sign-in rather than installing a synthetic identity.
+- Removed self-registration from the trainer login page. Trainer accounts should be provisioned by the institution; this is not a substitute for the still-required server-side role/membership enforcement.
+- Removed raw student-question, lesson-plan, assessment and student-registry payload logging from selected actions. Selected error responses now avoid forwarding raw internal exception messages to the browser.
+- Added an initial strict, typed data-minimisation boundary to the academic-question flow. It rejects unexpected identity/profile fields, caps text size and detects email addresses in the supplied text. It is not a complete PII detector and does not yet cover every Genkit flow.
+- Restricted the Monte Carlo tool to a small mathematical token allowlist, finite ordered bounds and at most 100,000 samples. Replaced the positive-area-only estimator with signed sample-mean integration.
+- Added a timeout, bounded input and generic provider failure messages to the Wolfram Alpha tool.
+- Repaired the Jest option typo and isolated the Lucide ESM icon in the existing component test.
+- Added CodeQL automation, Dependabot update configuration, a privacy baseline, an Educational Agent Runtime specification and a scoped penetration-test plan.
+
+### Current retest status
+
+- A new CI run is in progress for the latest branch commit. The earlier run exposed a syntax issue in the first prompt update; that prompt was rewritten as a string array and committed for retest.
+- CodeQL was first misconfigured because of escaped workflow expressions; the workflow expressions were corrected and a new run is in progress.
+- The Monte Carlo and privacy gateway unit tests have been added but are not yet confirmed passing.
+- Firestore emulator tests, server-action authorization tests and dynamic penetration tests remain unexecuted.
+
+### Residual release blockers
+
+The Firestore rules still grant broad access to authenticated users. Several legacy server actions still use caller-supplied IDs and the Firebase client SDK without trusted server-side identity, tenant membership and role checks. The management portal also lacks a complete trusted authorization boundary. These have not been fixed by the changes above. Do not deploy this branch with real student or institutional data.
+
+## 8. Research references
+
+- Firebase documents that overlapping Firestore allow rules are permissive: if any matching allow condition is true, the request is allowed. https://firebase.google.com/docs/firestore/security/rules-structure
+- OWASP ASVS 5.0.0 is the current stable application security verification standard. https://asvs.owasp.org/
+- OWASP WSTG provides a testing methodology covering identity, authentication, authorization, input validation, cryptography, business logic and dynamic testing. https://wstg.owasp.org/
+- Google currently lists Gemini 3.8 Flash and Gemini 4 Hydrogen among stable models; Gemini 2.0 Flash is retired. https://firebase.google.com/docs/ai-logic/models
+- OWASP LLM02:2025 covers sensitive information disclosure in LLM applications. https://genai.owasp.org/
