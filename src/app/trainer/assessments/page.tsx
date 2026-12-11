@@ -257,7 +257,7 @@ export default function AssessmentsPage() {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Total Marks</FormLabel>
-                        <FormControl><Input type="number" placeholder="e.g., 50" {...field} /></FormControl>
+                        <FormControl><Input type="number" placeholder="e.g., 50" {...field} value={typeof field.value === "number" ? field.value : ""} /></FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
